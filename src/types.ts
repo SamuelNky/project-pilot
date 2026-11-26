@@ -8,11 +8,11 @@ export type Check =
 export interface Step {
   id: string;
   name: string;
-  description: string; // critère "terminé"
+  description: string; // "done" criterion
   weight: number; // 1-5
-  expectedLoc: number; // taille attendue (lignes) quand l'étape est finie
-  paths: string[]; // fichiers/dossiers où l'étape se voit dans le code
-  checks: Check[]; // vérifications locales automatiques
+  expectedLoc: number; // expected size (lines) once the step is finished
+  paths: string[]; // files/folders where the step shows in the code
+  checks: Check[]; // automatic local checks
   needsTests?: boolean; // set by AI: false for steps that tests cannot prove (docs, design, config…)
   needsTestsUser?: boolean; // user override (wins over AI)
 }
@@ -25,22 +25,22 @@ export interface Plan {
 export type Status = 'done' | 'in_progress' | 'todo' | 'blocked';
 export interface CheckResult {
   label: string;
-  ok: boolean | null; // null = non exécuté (commande non autorisée)
-  detail?: string; // dernière ligne de sortie (tests)
+  ok: boolean | null; // null = no result yet
+  detail?: string; // last output line (tests)
 }
 export type Health = 'works' | 'incomplete' | 'broken' | 'unverified' | 'none';
 export interface StepScore {
   percent: number;
-  local: number; // % mesuré localement
+  local: number; // locally measured %
   status: Status;
   note: string;
   checks: CheckResult[];
-  ai: boolean; // affiné par l'IA lors de cette analyse
-  health?: Health; // fonctionne / incomplet / cassé / non vérifié
-  raw?: number; // % avant plafonnement
-  fp?: string; // fingerprint of the step's code + test results at scoring time
+  ai: boolean; // refined by AI during this analysis
+  health?: Health; // working / incomplete / broken / unverified / no code
+  raw?: number; // % before capping
+  fp?: string; // fingerprint of the step's code at scoring time
   noTest?: boolean; // this step does not need tests: no 70% cap
-  testFiles?: string[]; // fichiers de test liés à l'étape
+  testFiles?: string[]; // test files related to the step
 }
 export interface Entry {
   sha: string;
@@ -54,21 +54,20 @@ export interface Entry {
   nextSteps: string[];
   risks: string[];
   provider: string; // local | lm | cli | api
-  refined: number; // nb d'étapes envoyées à l'IA
+  refined: number; // number of steps sent to the AI
 }
 export interface State {
   plan: Plan;
   history: Entry[];
-  approvedCommands: string[];
 }
 
-/** Résultat d'un lancement de tests fait par l'utilisateur dans son terminal. */
+/** Result of a test run started by the user in their terminal. */
 export interface TestRun {
   command: string;
   exitCode: number;
-  status?: 'pass' | 'fail' | 'error'; // error = environnement (lanceur/module introuvable, Ctrl+C), pas un échec de test
+  status?: 'pass' | 'fail' | 'error'; // error = environment problem (missing runner/module, Ctrl+C), not a test failure
   at: string; // ISO
-  files: string[]; // fichiers de test cités dans la commande
-  perFile: Record<string, 'pass' | 'fail'>; // détail lu dans la sortie
-  tail: string; // ligne de résumé
+  files: string[]; // test files named in the command
+  perFile: Record<string, 'pass' | 'fail'>; // per-file detail parsed from the output
+  tail: string; // summary line
 }

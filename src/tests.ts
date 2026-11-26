@@ -46,7 +46,7 @@ function parseOutput(text: string): { perFile: TestRun['perFile']; tail: string 
 const fileTokens = (cmd: string) =>
   cmd.split(/\s+/).filter((t) => /\.(py|[jt]sx?|mjs|rs|go)(::|$)/.test(t)).map((t) => t.split('::')[0]);
 
-/** Écoute les commandes de test lancées dans n'importe quel terminal du workspace. Renvoie false si l'IDE n'a pas la "shell integration". */
+/** Listens for test commands run in any workspace terminal. Returns false if the IDE lacks shell integration. */
 export function registerTestCapture(ctx: vscode.ExtensionContext, getRoot: () => vscode.Uri | undefined, onDone: (run: TestRun) => void): boolean {
   if (typeof vscode.window.onDidStartTerminalShellExecution !== 'function') return false;
   const bufs = new WeakMap<object, { text: string; done: Promise<void> }>();
@@ -61,7 +61,7 @@ export function registerTestCapture(ctx: vscode.ExtensionContext, getRoot: () =>
             b.text += chunk;
             if (b.text.length > 60000) b.text = b.text.slice(-30000);
           }
-        } catch { /* flux fermé */ }
+        } catch { /* stream closed */ }
       })();
     }),
     vscode.window.onDidEndTerminalShellExecution(async (e) => {
@@ -83,7 +83,7 @@ export function registerTestCapture(ctx: vscode.ExtensionContext, getRoot: () =>
   return true;
 }
 
-/** Ouvre un terminal visible et y lance la commande : c'est l'utilisateur qui déclenche, il peut l'interrompre (Ctrl+C). */
+/** Opens a visible terminal and runs the command: the user triggers it and can interrupt it (Ctrl+C). */
 export async function runInTerminal(root: vscode.Uri, command: string) {
   let term = vscode.window.terminals.find((t) => t.name === TERMINAL_NAME);
   if (!term) term = vscode.window.createTerminal({ name: TERMINAL_NAME, cwd: root });

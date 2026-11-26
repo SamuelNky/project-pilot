@@ -3,11 +3,10 @@ import * as path from 'path';
 import { Check, CheckResult, Health, Step, TestRun } from './types';
 import { FileRef, readText, under, norm, runStatus } from './util';
 
-
 export interface LocalCtx {
   root: vscode.Uri;
   files: FileRef[];
-  runs: TestRun[]; // tests lancés par l'utilisateur (capturés dans le terminal)
+  runs: TestRun[]; // tests run by the user (captured from the terminal)
   cache: Map<string, string>;
 }
 
@@ -33,18 +32,14 @@ export function stepPaths(step: Step): string[] {
   return [...set];
 }
 
-export function commandsOf(step: Step): string[] {
-  return step.checks.filter((c): c is Extract<Check, { type: 'command' }> => c.type === 'command').map((c) => c.cmd);
-}
-
 async function evalOne(ch: Check, c: LocalCtx): Promise<CheckResult> {
   switch (ch.type) {
     case 'file_exists': {
-      const label = `existe : ${ch.path}`;
+      const label = `exists: ${ch.path}`;
       return { label, ok: under(c.files, ch.path).length > 0 };
     }
     case 'grep': {
-      const label = `contient /${ch.pattern}/ dans ${ch.path}`;
+      const label = `/${ch.pattern}/ found in ${ch.path}`;
       let re: RegExp;
       try { re = new RegExp(ch.pattern, 'i'); } catch { return { label, ok: false }; }
       for (const f of under(c.files, ch.path).slice(0, 80)) {
@@ -53,7 +48,7 @@ async function evalOne(ch: Check, c: LocalCtx): Promise<CheckResult> {
       return { label, ok: false };
     }
     case 'test_file': {
-      const label = `un test existe pour ${ch.path}`;
+      const label = `a test exists for ${ch.path}`;
       const base = norm(ch.path).split('/').pop()!.replace(/\.[^.]+$/, '').toLowerCase();
       const ok = c.files.some(
         (f) => TEST_RE.test(f.rel) && (f.rel.startsWith(norm(ch.path) + '/') || (base && f.rel.toLowerCase().includes(base)))
@@ -61,7 +56,7 @@ async function evalOne(ch: Check, c: LocalCtx): Promise<CheckResult> {
       return { label, ok };
     }
     case 'no_errors': {
-      const label = `aucune erreur IDE dans ${ch.path}`;
+      const label = `no IDE errors in ${ch.path}`;
       const mine = under(c.files, ch.path);
       if (!mine.length) return { label, ok: false };
       const set = new Set(mine.map((f) => f.uri.toString()));
@@ -76,7 +71,7 @@ async function evalOne(ch: Check, c: LocalCtx): Promise<CheckResult> {
       const n = (s: string) => s.replace(/\s+/g, ' ').trim();
       const run = [...c.runs].reverse().find((r) => n(r.command) === n(ch.cmd));
       if (!run) return { label, ok: null, detail: 'run it yourself in your terminal' };
-      if (st(run) === 'error') return { label, ok: null, detail: `lancement impossible (${run.tail}) : corrige l’environnement puis relance` };
+      if (st(run) === 'error') return { label, ok: null, detail: `could not run (${run.tail}): fix the environment, then run it again` };
       return { label, ok: st(run) === 'pass', detail: run.tail };
     }
   }
@@ -117,7 +112,7 @@ export function localPercent(step: Step, results: CheckResult[], m: { loc: numbe
   return Math.round(Math.max(0, Math.min(100, base - penalty)));
 }
 
-// ---------- tests : lancés par l'utilisateur, résultats capturés ----------
+// ---------- tests: run by the user, results captured ----------
 
 export type Runner = 'pytest' | 'npm';
 
@@ -131,7 +126,7 @@ export async function detectRunner(c: LocalCtx): Promise<Runner | undefined> {
   return undefined;
 }
 
-/** Commande à lancer dans le terminal (relative à la racine du projet). */
+/** Command to run in the terminal (relative to the project root). */
 export async function testCommand(c: LocalCtx): Promise<string | undefined> {
   const runner = await detectRunner(c);
   if (runner === 'npm') return 'npm test';
@@ -208,7 +203,7 @@ export async function terminalTestResult(step: Step, c: LocalCtx): Promise<Check
     if (res) { known++; if (res === 'fail') fails++; }
   }
   if (!known) {
-    if (lastError) return { label, ok: null, detail: `dernier lancement impossible (${lastError.tail}) : corrige l’environnement puis relance les tests` };
+    if (lastError) return { label, ok: null, detail: `last run could not start (${lastError.tail}): fix the environment, then re-run the tests` };
     return { label, ok: null, detail: 'no result yet: run the tests (“Run tests” button)' };
   }
   if (await changedSince(step, c, newest)) {

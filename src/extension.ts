@@ -83,7 +83,7 @@ function updateStatus(s: State) {
   if (sidebar) sidebar.webview.html = renderCompact(s);
 }
 
-// ---------- plan (IA, une seule fois) ----------
+// ---------- plan (AI, rebuilt only when the goal changes or on request) ----------
 
 const CHECK_TYPES = ['file_exists', 'grep', 'test_file', 'no_errors', 'command'];
 
@@ -140,7 +140,7 @@ async function makePlan(src: { file: string; text: string }, rels: string[], exi
   return { plan: { goal: String(j.goal ?? 'Project goal').slice(0, 600), sourceFile: src.file, sourceHash: '', steps }, provider };
 }
 
-// ---------- scoring IA (uniquement étapes modifiées) ----------
+// ---------- AI scoring (changed steps only) ----------
 
 const SCORE_SYSTEM = `You are a rigorous project manager. For each step provided you get the locally measured score (automatic checks), the previous score and recent code changes.
 Refine the progress percentage from the REAL CODE (never commit messages). The local score is the baseline: do not deviate from it by more than 25 points, and justify in one short sentence (the evidence). 100 = the "done" criterion is met and visible in the code.
@@ -156,7 +156,7 @@ async function stepEvidence(rootUri: vscode.Uri, step: Step, lastSha: string | u
     if (patch) out += patch.slice(0, 4000);
   }
   if (!out && paths.length) {
-    // pas de diff exploitable : aperçu de quelques fichiers
+    // no usable diff: preview a few files
     for (const p of paths) {
       for (const f of under(files, p).slice(0, 3)) {
         const t = c.cache.get(f.rel) ?? (await readText(f.uri)) ?? '';
@@ -175,7 +175,7 @@ const clamp = (n: number, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(
 
 const GOAL_HEADING = /goal|objectif|\bbut\b|vision|mission|roadmap|étapes|etapes|milestone|jalon|\bplan\b/i;
 
-/** Extrait uniquement les sections « goal / roadmap / étapes » d'un markdown. */
+/** Extracts only the goal / roadmap / milestone sections of a markdown file. */
 function goalSections(md: string): string {
   const lines = md.split('\n');
   const out: string[] = [];
@@ -203,7 +203,7 @@ async function readSource(r: vscode.Uri, files: LocalCtx['files']): Promise<{ fi
     const t = await readText(vscode.Uri.joinPath(r, f));
     if (t && t.trim()) return { file: f, text: t };
   }
-  // Aucun goal écrit : l'IA le déduit du code (plan figé tant que tu ne cliques pas sur « Régénérer le plan »)
+  // No written goal: the AI infers it from the code (the plan stays fixed until it is rebuilt)
   const keyRe = /^(readme[^/]*|pyproject\.toml|requirements\.txt|package\.json|main\.py|app\.py|index\.(js|ts)|src\/(main|index|app)\.[a-z]+)$/i;
   let text = 'NO WRITTEN GOAL: infer the most likely goal from its code and state it in "goal".\n\n';
   for (const f of files.filter((x) => keyRe.test(x.rel)).slice(0, 5)) {
@@ -238,7 +238,7 @@ async function analyze(ctx: vscode.ExtensionContext, full: boolean, replan: bool
       busy('Reading your goal and building the steps with AI…');
       const made = await makePlan(src, files.map((f) => f.rel), state?.plan);
       made.plan.sourceHash = hash;
-      state = { plan: made.plan, history: state?.history ?? [], approvedCommands: state?.approvedCommands ?? [] };
+      state = { plan: made.plan, history: state?.history ?? [] };
       provider = made.provider;
       newPlan = true;
     }
@@ -271,7 +271,7 @@ async function analyze(ctx: vscode.ExtensionContext, full: boolean, replan: bool
       fp[st.id] = h.digest('hex').slice(0, 16);
     }
 
-    // 2) étapes à affiner par l'IA = celles dont les fichiers ont changé
+    // 2) steps the AI must refine = those whose files changed
     const dirty = localOnly ? [] : state.plan.steps.filter((st) => {
       if (fresh || (st.needsTests === undefined && st.needsTestsUser === undefined)) return true;
       const pf = last?.steps[st.id]?.fp;
@@ -339,7 +339,7 @@ async function analyze(ctx: vscode.ExtensionContext, full: boolean, replan: bool
         percent = l.pct; note = 'Local measure (not refined by AI)'; st8 = STATUS_OF(percent);
       }
       const raw = percent;
-      // un code qui n'est pas prouvé fonctionnel est plafonné ; un code cassé encore plus
+      // code not proven to work is capped; broken code is capped lower
       if (l.health === 'broken') { percent = Math.min(percent, 50); st8 = 'blocked'; }
       else if (l.health !== 'works') percent = Math.min(percent, 70);
       if (st8 === 'done' && percent < 100) st8 = 'in_progress';
@@ -386,7 +386,7 @@ async function analyze(ctx: vscode.ExtensionContext, full: boolean, replan: bool
   }
 }
 
-// ---------- tests (lancés par l'utilisateur, résultats capturés) ----------
+// ---------- tests (run by the user, results captured) ----------
 
 async function runTests(which?: string) {
   try {

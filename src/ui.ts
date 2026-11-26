@@ -7,7 +7,7 @@ const STATUS: Record<Status, string> = { done: 'Done', in_progress: 'In progress
 const HEALTH: Record<Health, [string, string]> = {
   works: ['Working', 'up'], incomplete: ['Incomplete', 'wr'], broken: ['Broken', 'dn'], unverified: ['Unverified', ''], none: ['No code', ''],
 };
-const healthChip = (h?: Health, _noTest?: boolean) => { const [l, c] = HEALTH[h ?? 'unverified']; return `<span class="chip ${c}">${l}</span>`; };
+const healthChip = (h?: Health) => { const [l, c] = HEALTH[h ?? 'unverified']; return `<span class="chip ${c}">${l}</span>`; };
 const capNote = (sc: StepScore) => {
   if (sc.raw === undefined || sc.raw <= sc.percent) return '';
   const broken = sc.health === 'broken';
@@ -81,8 +81,6 @@ ul{margin:0;padding-left:18px}li{margin:4px 0}
 .flash{animation:fl 1.4s}@keyframes fl{0%,60%{box-shadow:0 0 0 2px var(--blue)}100%{box-shadow:0 0 0 0 transparent}}
 .how2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}@media(max-width:800px){.how2{grid-template-columns:1fr}}.how2>div{background:var(--card2);border:1px solid var(--bd);border-radius:6px;padding:10px 12px}.how2 ul{margin:6px 0}
 .how{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;align-items:start;margin-top:10px}.how .chip{justify-self:start;white-space:nowrap}
-.track{position:relative;height:10px;border-radius:5px;margin:22px 4px 14px;background:#2a2a30}.seg{position:absolute;top:0;height:100%;opacity:.8}.seg:first-child{border-radius:5px 0 0 5px}.seg:nth-child(3){border-radius:0 5px 5px 0}.mk{position:absolute;top:-20px;transform:translateX(-50%);font-size:14px}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:6px}.legend>div{background:var(--card2);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.em{font-size:18px}
 .foot .p{background:#3b7ca8;border-color:#3b7ca8;color:#fff}.more summary{cursor:pointer;color:var(--mu);font-size:11px;padding:2px 0}.more button{display:block;width:100%;margin-top:6px}
 .pg{display:none}.pg.on{display:block}
 #busy{display:none;position:fixed;top:0;left:210px;right:0;background:#3b7ca8;color:#fff;padding:6px 26px;z-index:9}
@@ -176,7 +174,7 @@ export function renderDashboard(s: State): string {
 </nav>
 <div class="foot">
 <span class="mu">Last analyzed commit: <span class="sha">${esc(cur.sha.slice(0, 7))}</span><br>${esc(cur.date)}</span>
-<span class="mu">Source : ${esc(cur.provider === 'local' ? 'local measures' : cur.provider)} · ${cur.refined} step(s) via AI</span>
+<span class="mu">Source: ${esc(cur.provider === 'local' ? 'local measures' : cur.provider)} · ${cur.refined} step(s) via AI</span>
 ${pendingBtn(cur, plan, 'foot')}
 <button class="p" data-msg="analyze" title="Re-scores only the steps whose code changed">Analyze</button>
 <details class="more"><summary>More</summary>
@@ -190,7 +188,7 @@ ${pendingBtn(cur, plan, 'foot')}
       const sc = cur.steps[st.id] ?? { percent: 0, status: 'todo' as Status, note: '' };
       return `<div class="card stepcard" data-go="${esc(st.id)}" title="Click for details" style="cursor:pointer"><div class="sc">${ring(sc.percent)}<div class="t"><b>${esc(st.name)}</b>
 <span class="lbl" style="color:${color(sc.percent)}">${esc(STATUS[sc.status])}</span>
-<div class="chips">${healthChip(sc.health, sc.noTest)} ${delta(sc.percent, prev?.steps[st.id]?.percent)}</div>
+<div class="chips">${healthChip(sc.health)} ${delta(sc.percent, prev?.steps[st.id]?.percent)}</div>
 <div class="mu">${esc(sc.note)}</div>${capNote(sc)}<div>${testBtn(st.id, sc)}</div><div class="mu" style="margin-top:6px">Details →</div></div></div></div>`;
     })
     .join('');
@@ -261,7 +259,7 @@ ${plan.steps
     const sc = cur.steps[st.id] ?? { percent: 0, status: 'todo' as Status, note: '' };
     const pr = problems(sc);
     return `<div class="card" id="st-${esc(st.id)}" style="margin-bottom:10px"><div class="sc">${ring(sc.percent, 64)}<div class="t">
-<b>${esc(st.name)} <span class="mu">· weight ${st.weight}</span></b><span class="lbl" style="color:${color(sc.percent)}">${esc(STATUS[sc.status])}</span> ${healthChip(sc.health, sc.noTest)}
+<b>${esc(st.name)} <span class="mu">· weight ${st.weight}</span></b><span class="lbl" style="color:${color(sc.percent)}">${esc(STATUS[sc.status])}</span> ${healthChip(sc.health)}
 <div class="mu" style="margin-top:4px">Criterion: ${esc(st.description)}</div></div></div>
 <div class="bar"><i style="width:${sc.percent}%;background:${color(sc.percent)}"></i></div>
 <div>${esc(sc.note)}</div>${capNote(sc)}

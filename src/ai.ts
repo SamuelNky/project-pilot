@@ -19,10 +19,10 @@ async function callProvider(p: string, system: string, user: string, maxTokens: 
   if (p === 'lm') return { text: await viaLM(system, user, tier), provider: 'lm' };
   if (p === 'cli') return { text: await viaCLI(system, user, tier), provider: 'cli' };
   if (p === 'api') return { text: await viaAPI(system, user, maxTokens, tier), provider: 'api' };
-  throw new Error('fournisseur inconnu');
+  throw new Error('unknown provider');
 }
 
-/** Essaie chaque fournisseur jusqu'à obtenir un JSON valide. */
+/** Tries each provider until one returns valid JSON. */
 export async function askAIJson(system: string, user: string, maxTokens: number, tier: Tier): Promise<{ json: any; provider: string }> {
   const pref = vscode.workspace.getConfiguration('projectPilot').get<string>('provider', 'auto');
   const order = pref === 'auto' ? ['lm', 'cli', 'api'] : [pref];
@@ -84,7 +84,7 @@ function viaCLI(system: string, user: string, tier: Tier): Promise<string> {
       '--model', tier === 'plan' ? 'sonnet' : 'haiku',
       '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Task,NotebookEdit',
     ];
-    // cwd neutre : évite de charger le CLAUDE.md / les outils du projet
+    // neutral cwd: avoids loading the project's CLAUDE.md and tools
     const child = spawn(findClaude(), args, { cwd: os.tmpdir(), env: process.env });
     let out = '', err = '';
     const timer = setTimeout(() => { child.kill(); reject(new Error('CLI: timed out (120 s)')); }, 120_000);

@@ -37,7 +37,7 @@ export function norm(p: string): string {
   return p.trim().replace(/^\.?\//, '').replace(/\/+$/, '');
 }
 
-/** fichiers dont le chemin est p (fichier) ou sous p (dossier) */
+/** files whose path is p (a file) or under p (a folder) */
 export function under<T extends { rel: string }>(files: T[], p: string): T[] {
   const n = norm(p);
   if (!n || n === '.') return files;
@@ -53,7 +53,7 @@ export function extractJson(text: string): any {
 
 const ENV_RE = /(command not found|is not recognized as an internal|No module named '?_?pytest|Cannot find module '(jest|vitest|mocha)|Missing script|npm ERR! missing script|no tests ran|collected 0 items|no tests found)/i;
 
-/** Distingue un vrai échec de test d'un problème d'environnement (qui ne dit rien sur le code). */
+/** Tells a real test failure apart from an environment problem (which says nothing about the code). */
 export function runStatus(cmd: string, exitCode: number, text: string): 'pass' | 'fail' | 'error' {
   if (exitCode === 0) return 'pass';
   if ([126, 127, 130, 137, 143].includes(exitCode) || ENV_RE.test(text)) return 'error';
