@@ -1,10 +1,25 @@
 {
   "name": "project-pilot",
   "displayName": "Project Pilot",
-  "description": "Project progress dashboard: plan derived from CLAUDE.md, local measures, AI only on changed steps.",
+  "description": "Dashboard that tracks your progress toward the goal in CLAUDE.md, scored from your real code: local checks, with AI refinement on changed steps.",
   "version": "1.0.0",
   "publisher": "444",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SamuelNky/project-pilot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SamuelNky/project-pilot/issues"
+  },
+  "homepage": "https://github.com/SamuelNky/project-pilot#readme",
+  "keywords": [
+    "progress",
+    "dashboard",
+    "ai",
+    "claude",
+    "vscode-extension"
+  ],
   "engines": {
     "vscode": "^1.93.0"
   },
@@ -56,7 +71,7 @@
         "projectPilot.claudePath": {
           "type": "string",
           "default": "",
-          "description": "Chemin du binaire claude (si introuvable)."
+          "description": "Path to the claude binary (set it if the CLI is not found)."
         },
         "projectPilot.planModel": {
           "type": "string",
@@ -91,7 +106,7 @@
   },
   "scripts": {
     "compile": "tsc -p ./",
-    "package": "vsce package --allow-missing-repository --skip-license"
+    "package": "vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
