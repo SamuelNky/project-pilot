@@ -4,9 +4,9 @@ A project-progress dashboard for VS Code / Antigravity. It reads your project's 
 
 ## Demo video
 
-[![Watch the 54-second dashboard tour](https://raw.githubusercontent.com/SamuelNky/project-pilot/main/docs/demo-poster.png)](https://github.com/SamuelNky/project-pilot/blob/main/docs/demo.mp4)
 
-▶ [Watch the 54-second dashboard tour](https://github.com/SamuelNky/project-pilot/blob/main/docs/demo.mp4) (demo data).
+https://github.com/user-attachments/assets/1e951df9-d452-472c-9587-defd427f1228
+
 
 Music: "4am" by KaizanBlu (CC BY), https://youtu.be/6VM9-HW-8dI, trimmed.
 
