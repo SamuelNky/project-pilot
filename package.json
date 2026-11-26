@@ -1,0 +1,103 @@
+{
+  "name": "project-pilot",
+  "displayName": "Project Pilot",
+  "description": "Project progress dashboard: plan derived from CLAUDE.md, local measures, AI only on changed steps.",
+  "version": "1.0.0",
+  "publisher": "444",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "projectPilot.openDashboard",
+        "title": "Project Pilot: Open dashboard"
+      },
+      {
+        "command": "projectPilot.analyze",
+        "title": "Project Pilot: Analyze (changed steps)"
+      },
+      {
+        "command": "projectPilot.runPendingTests",
+        "title": "Project Pilot: Run tests for capped steps"
+      },
+      {
+        "command": "projectPilot.analyzeFull",
+        "title": "Project Pilot: Full analysis"
+      },
+      {
+        "command": "projectPilot.replan",
+        "title": "Project Pilot: Regenerate plan"
+      },
+      {
+        "command": "projectPilot.setApiKey",
+        "title": "Project Pilot: Set Anthropic API key"
+      }
+    ],
+    "configuration": {
+      "title": "Project Pilot",
+      "properties": {
+        "projectPilot.provider": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "lm",
+            "cli",
+            "api"
+          ],
+          "default": "auto",
+          "description": "AI used: auto = IDE models API → claude CLI → API key."
+        },
+        "projectPilot.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "Chemin du binaire claude (si introuvable)."
+        },
+        "projectPilot.planModel": {
+          "type": "string",
+          "default": "claude-sonnet-5-5",
+          "description": "API model used to create the plan."
+        },
+        "projectPilot.scoreModel": {
+          "type": "string",
+          "default": "claude-haiku-5-5",
+          "description": "API model used for scoring."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "projectPilot",
+          "title": "Project Pilot",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "projectPilot": [
+        {
+          "type": "webview",
+          "id": "projectPilot.sidebar",
+          "name": "Progression"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "package": "vsce package --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.93.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.5.0"
+  },
+  "icon": "media/icon.png"
+}
