@@ -71,7 +71,7 @@ CLAUDE.md goal · code/git · your test terminal
 ```
 
 ## Install
-No prebuilt package is published yet, so [build it from source](#build-from-source). Then, in VS Code / Antigravity: Extensions → `…` → **Install from VSIX…** → reload the window.
+Download `project-pilot-1.0.0.vsix` from the [v1.0.0 release](https://github.com/SamuelNky/project-pilot/releases/tag/v1.0.0), or [build it from source](#build-from-source). Then, in VS Code / Antigravity: Extensions → `…` → **Install from VSIX…** → reload the window.
 
 ## Build from source
 Requires Node 20+ and VS Code 1.93+ (or a compatible IDE).
